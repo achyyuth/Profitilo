@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>7 &lt;/&gt; — @v1perk1ng._.</title>
+  <style>
+    /* ==========================================================================
+       1. STRICT MONOCHROME DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      --bg: #050505;
+      --card: #0c0c0e;
+      --surface: #141418;
+      --surface-hover: #1c1c22;
+      --surface-press: #24242c;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-lit: rgba(255, 255, 255, 0.24);
+      --border-hover: rgba(255, 255, 255, 0.48);
+      --border-press: #ffffff;
+      --text: #ffffff;
+      --text-sec: #a1a1aa;
+      --text-muted: #71717a;
+      --input-bg: #08080a;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       2. RESET & SELECTIVE COPY PROTECTION
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    button, a, input, textarea {
+      font-family: inherit;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .allow-copy,
+    .allow-copy *,
+    input.allow-copy,
+    textarea.allow-copy {
+      user-select: text;
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    ::selection {
+      background: #ffffff;
+      color: #050505;
+    }
+
+    /* ==========================================================================
+       3. FULLSCREEN MONOCHROME 0/1 BINARY RAIN CANVAS (ON BY DEFAULT)
+       ========================================================================== */
+    #fx-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.35s ease;
+    }
+
+    #fx-canvas.fx-off {
+      opacity: 0;
+    }
+
+    /* ==========================================================================
+       4. MINIMAL TOP BAR & RESPONSIVE BENTO GRID
+       ========================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      width: 100%;
+      background: rgba(5, 5, 5, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .top-bar-inner {
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow: visible;
+    }
+
+    .top-brand {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 14px 52px;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      width: 100%;
+    }
+
+    .bento-grid > * {
+      min-width: 0;
+    }
+
+    @media (min-width: 720px) {
+      .top-bar-inner {
+        padding: 14px 22px;
+      }
+      .page-wrap {
+        padding: 26px 22px 64px;
+      }
+      .bento-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      .span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    /* ==========================================================================
+       5. BENTO CARDS + CONTINUOUS TOUCH/POINTER SPOTLIGHT
+       ========================================================================== */
+    .bento-card {
+      --mx: -500px;
+      --my: -500px;
+      --spot-opacity: 0;
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      overflow: visible;
+      box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.95);
+      transition: border-color 0.35s ease;
+    }
+
+    .bento-card.is-lit {
+      border-color: var(--border-lit);
+    }
+
+    .card-glow {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card-glow::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        290px circle at var(--mx) var(--my),
+        rgba(255, 255, 255, 0.14),
+        transparent 68%
+      );
+      opacity: var(--spot-opacity);
+      transition: opacity 0.35s ease;
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+    }
+
+    .card-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       6. TACTILE GROW-BIG PHYSICS (FAST GROW-IN 0.16s, SLOW RELEASE 0.6s)
+       ========================================================================== */
+    .interactive-el {
+      position: relative;
+      z-index: 1;
+      transform: scale(1);
+      transform-origin: center center;
+      will-change: transform;
+      transition:
+        transform 0.6s var(--ease-out),
+        border-color 0.5s ease,
+        box-shadow 0.5s ease,
+        background-color 0.4s ease,
+        color 0.35s ease;
+    }
+
+    .interactive-el:hover,
+    .interactive-el.is-hovered {
+      z-index: 10;
+      transform: scale(1.05);
+      border-color: var(--border-hover);
+      box-shadow: 0 6px 22px rgba(255, 255, 255, 0.14);
+      transition:
+        transform 0.16s var(--ease-out),
+        border-color 0.16s ease,
+        box-shadow 0.16s ease,
+        background-color 0.16s ease,
+        color 0.16s ease;
+    }
+
+    .interactive-el.is-pressed {
+      z-index: 15;
+      transform: scale(1.10);
+      border-color: var(--border-press);
+      box-shadow: 0 8px 28px rgba(255, 255, 255, 0.28);
+      transition:
+        transform 0.16s var(--ease-out),
+        border-color 0.16s ease,
+        box-shadow 0.16s ease,
+        background-color 0.16s ease,
+        color 0.16s ease;
+    }
+
+    /* Secondary Monochrome Button */
+    .btn-mono {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .btn-mono:hover,
+    .btn-mono.is-hovered {
+      background: var(--surface-hover);
+    }
+
+    .btn-mono.is-pressed {
+      background: var(--surface-press);
+    }
+
+    /* Primary White Discord CTA with Specular Sheen & Gliding Arrow */
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      background: #ffffff;
+      color: #050505;
+      border: 1px solid #ffffff;
+      border-radius: 13px;
+      padding: 11px 19px;
+      font-size: 13px;
+      font-weight: 700;
+      overflow: hidden;
+      box-shadow: 0 6px 20px -6px rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-cta::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.75) 50%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      pointer-events: none;
+      transition: left 0.55s var(--ease-out);
+    }
+
+    .btn-cta:hover::after,
+    .btn-cta.is-hovered::after,
+    .btn-cta.is-pressed::after {
+      left: 145%;
+    }
+
+    .btn-cta:hover,
+    .btn-cta.is-hovered {
+      border-color: #ffffff;
+      box-shadow: 0 10px 26px -4px rgba(255, 255, 255, 0.48);
+    }
+
+    .btn-cta.is-pressed {
+      border-color: #ffffff;
+      box-shadow: 0 0 34px rgba(255, 255, 255, 0.65);
+    }
+
+    .btn-cta .arrow-icon {
+      transition: transform 0.25s var(--ease-out);
+    }
+
+    .btn-cta:hover .arrow-icon,
+    .btn-cta.is-hovered .arrow-icon,
+    .btn-cta.is-pressed .arrow-icon {
+      transform: translate(3px, -3px);
+    }
+
+    .btn-pill {
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+
+    .dot-mono {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       7. CARD 1: HERO / DISCORD PROFILE
+       ========================================================================== */
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      overflow: visible;
+    }
+
+    .hero-identity {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      flex: 1 1 260px;
+    }
+
+    /* Strictly Read-Only Avatar Frame */
+    .avatar-ring {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .avatar-clip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #111115;
+    }
+
+    .avatar-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .avatar-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(100%) contrast(1.12);
+    }
+
+    .status-dot {
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--card);
+      z-index: 2;
+    }
+
+    .hero-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .display-name {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .display-name span {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 21px;
+      color: var(--text-sec);
+    }
+
+    .username-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      overflow: visible;
+    }
+
+    .username-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px 4px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    .username-text {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #e4e4e7;
+    }
+
+    .copy-mini-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .hero-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-sec);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .status-pill-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .clock-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: visible;
+    }
+
+    /* ==========================================================================
+       8. CARD 2: ABOUT & FOCUS
+       ========================================================================== */
+    .about-blurb {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-sec);
+    }
+
+    .about-blurb strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .focus-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow: visible;
+    }
+
+    .focus-pill {
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      color: var(--text-sec);
+    }
+
+    .focus-pill.is-active {
+      background: #ffffff;
+      color: #050505;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+
+    .focus-note {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-sec);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       9. CARD 3: TOOLS & STACK (FIXED-HEIGHT 2x2 GRID)
+       ========================================================================== */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+      overflow: visible;
+    }
+
+    .stack-tile {
+      min-width: 0;
+      height: 78px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stack-tile:hover,
+    .stack-tile.is-hovered {
+      transform: scale(1.04);
+      background: var(--surface-hover);
+    }
+
+    .stack-tile.is-pressed {
+      transform: scale(1.06);
+      background: var(--surface-press);
+    }
+
+    .stack-tile.active-tile {
+      border-color: rgba(255, 255, 255, 0.42);
+      background: #191920;
+    }
+
+    .tile-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tile-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .tile-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .stack-readout {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-sec);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       10. CARD 4: BINARY LAB
+       ========================================================================== */
+    .lab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow: visible;
+    }
+
+    .lab-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      overflow: visible;
+    }
+
+    .mono-box {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text);
+      transition: border-color 0.2s ease;
+    }
+
+    .mono-box:focus {
+      border-color: var(--border-hover);
+    }
+
+    textarea.mono-box {
+      resize: none;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .binary-output {
+      min-height: 60px;
+      max-height: 110px;
+      overflow-y: auto;
+      word-break: break-all;
+      color: #e4e4e7;
+      margin-bottom: 12px;
+    }
+
+    .lab-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow: visible;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      overflow: visible;
+    }
+
+    .chip-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .meta-bar {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .hex-preview {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 220px;
+      color: var(--text-sec);
+    }
+
+    /* ==========================================================================
+       11. CARD 5: MINI SHELL
+       ========================================================================== */
+    .shell-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      overflow: visible;
+    }
+
+    .shell-prompt-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-sec);
+    }
+
+    .shell-log {
+      height: 128px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .shell-muted {
+      color: var(--text-muted);
+    }
+
+    .shell-out {
+      color: #d4d4d8;
+      padding-left: 8px;
+      word-break: break-word;
+    }
+
+    .shell-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: visible;
+    }
+
+    .shell-input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      min-width: 0;
+    }
+
+    .shell-input-wrap:focus-within {
+      border-color: var(--border-hover);
+    }
+
+    .shell-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .shell-input::placeholder {
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen Monochrome 0/1 Binary Rain Canvas (ON by default) -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Top Bar: ONLY 7 </> and FX: ON -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-brand">7 &lt;/&gt;</div>
+      <button id="fx-toggle" type="button" class="interactive-el btn-mono btn-pill" aria-pressed="true">
+        <span id="fx-dot" class="dot-mono"></span>
+        <span id="fx-label">FX: ON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 5-Card Bento Grid -->
+  <div class="page-wrap">
+    <main class="bento-grid">
+
+      <!-- CARD 1: HERO / DISCORD PROFILE -->
+      <section class="bento-card spot-card span-2">
+        <div class="card-glow"></div>
+        <div class="card-body">
+          <div class="hero-top">
+            <div class="hero-identity">
+              <!-- Strictly Read-Only Avatar with Catbox URL & Monochrome SVG Fallback -->
+              <div class="avatar-ring" aria-label="7 </> profile picture">
+                <div class="avatar-clip">
+                  <svg class="avatar-svg" viewBox="0 0 78 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="avGrad" x1="0" y1="0" x2="78" y2="78" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#1e1e24" />
+                        <stop offset="100%" stop-color="#0b0b0e" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="78" height="78" fill="url(#avGrad)" />
+                    <text x="39" y="45" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" font-weight="700">7 &lt;/&gt;</text>
+                  </svg>
+                  <img
+                    id="avatar-img"
+                    class="avatar-img"
+                    src="https://files.catbox.moe/5h7da7.png"
+                    alt="7 </> avatar"
+                    draggable="false"
+                    onerror="this.style.display='none';"
+                  />
+                </div>
+                <span id="status-dot" class="status-dot" title="Online"></span>
+              </div>
+
+              <div class="hero-meta">
+                <h1 class="display-name">7 <span>&lt;/&gt;</span></h1>
+
+                <div class="username-row">
+                  <div class="username-chip">
+                    <span id="username-text" class="allow-copy username-text">@v1perk1ng._.</span>
+                    <button id="copy-username-btn" type="button" class="interactive-el btn-mono copy-mini-btn" aria-label="Copy username">
+                      <span id="copy-user-label">Copy</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="hero-subrow">
+                  <div class="status-pill">
+                    <span class="dot-mono" style="width:5px;height:5px;opacity:0.75;"></span>
+                    <span id="status-text" class="status-pill-text">Online • Minimalist systems &amp; bots</span>
+                  </div>
+                  <span aria-hidden="true">•</span>
+                  <div class="clock-inline" aria-label="Local time">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span id="live-clock">--:--</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <a
+                href="https://discord.com/users/1455535572708753458"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="interactive-el btn-cta"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/>
+                </svg>
+                <span>Discord</span>
+                <svg class="arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7"></path>
+                  <path d="M7 7h10v10"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 2: ABOUT & FOCUS -->
+      <section class="bento-card spot-card">
+        <div class="card-glow"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-label">About &amp; Focus</span>
+            <span class="card-index">01</span>
+          </div>
+
+          <p class="about-blurb">
+            Crafting <strong>minimalist systems, bots, automation &amp; UI experiments.</strong>
+          </p>
+
+          <div class="focus-wrap" id="focus-pills">
+            <button type="button" class="interactive-el btn-mono focus-pill is-active" data-note="Automation — Reliable scripts, watchdogs &amp; silent background tools.">Automation</button>
+            <button type="button" class="interactive-el btn-mono focus-pill" data-note="Discord Bots — Fast async slash controllers &amp; event engines.">Discord Bots</button>
+            <button type="button" class="interactive-el btn-mono focus-pill" data-note="UI Craft — Monochrome dark layouts &amp; tactile micro-physics.">UI Craft</button>
+            <button type="button" class="interactive-el btn-mono focus-pill" data-note="Binary — Bitwise transforms, raw bytes &amp; CLI utilities.">Binary</button>
+          </div>
+
+          <div id="focus-note" class="focus-note">
+            Automation — Reliable scripts, watchdogs &amp; silent background tools.
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 3: TOOLS & STACK (FIXED-HEIGHT 2x2 GRID) -->
+      <section class="bento-card spot-card">
+        <div class="card-glow"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-label">Tools &amp; Stack</span>
+            <span class="card-index">02</span>
+          </div>
+
+          <div class="stack-grid">
+            <button type="button" class="interactive-el stack-tile active-tile" data-desc="TypeScript — Typed interfaces, async runtimes &amp; clean web tools.">
+              <div class="tile-top">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" stroke="#ffffff" stroke-width="1.6"/>
+                  <path d="M9.5 10.5H6.8V9H14V10.5H11.3V17H9.5V10.5ZM14.5 16.1V14.5C15 14.8 15.6 15.1 16.2 15.1C16.9 15.1 17.3 14.8 17.3 14.4C17.3 14 17 13.8 16.1 13.5C14.8 13.1 14.2 12.4 14.2 11.4C14.2 10.1 15.2 9.2 16.8 9.2C17.5 9.2 18.2 9.4 18.6 9.6V11.1C18.1 10.8 17.5 10.6 17 10.6C16.4 10.6 16 10.9 16 11.3C16 11.7 16.3 11.9 17.2 12.2C18.6 12.6 19.2 13.2 19.2 14.3C19.2 15.7 18.2 16.6 16.4 16.6C15.6 16.6 14.9 16.4 14.5 16.1Z" fill="#ffffff"/>
+                </svg>
+                <span class="tile-code">TS</span>
+              </div>
+              <span class="tile-name">TypeScript</span>
+            </button>
+
+            <button type="button" class="interactive-el stack-tile" data-desc="Python — High-speed Discord bots, scripts &amp; backend automation.">
+              <div class="tile-top">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M11.8 3.5C8.4 3.5 8.7 5 8.7 5V6.6H12V7.1H7.3C7.3 7.1 5.2 6.8 5.2 10.2C5.2 13.6 7.1 13.5 7.1 13.5H8.2V11.9C8.2 11.9 8.1 10 10.1 10H13.2C13.2 10 15 10 15 8.3V5.4C15 5.4 15.2 3.5 11.8 3.5ZM10.1 4.6C10.4 4.6 10.7 4.9 10.7 5.2C10.7 5.5 10.4 5.8 10.1 5.8C9.8 5.8 9.5 5.5 9.5 5.2C9.5 4.9 9.8 4.6 10.1 4.6Z" fill="#ffffff"/>
+                  <path d="M12.2 20.5C15.6 20.5 15.3 19 15.3 19V17.4H12V16.9H16.7C16.7 16.9 18.8 17.2 18.8 13.8C18.8 10.4 16.9 10.5 16.9 10.5H15.8V12.1C15.8 12.1 15.9 14 13.9 14H10.8C10.8 14 9 14 9 15.7V18.6C9 18.6 8.8 20.5 12.2 20.5ZM13.9 19.4C13.6 19.4 13.3 19.1 13.3 18.8C13.3 18.5 13.6 18.2 13.9 18.2C14.2 18.2 14.5 18.5 14.5 18.8C14.5 19.1 14.2 19.4 13.9 19.4Z" fill="#a1a1aa"/>
+                </svg>
+                <span class="tile-code">PY</span>
+              </div>
+              <span class="tile-name">Python</span>
+            </button>
+
+            <button type="button" class="interactive-el stack-tile" data-desc="Java — Structured OOP architecture &amp; reliable JVM utilities.">
+              <div class="tile-top">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M9 17.2C7.3 17.7 10.1 18.8 12.5 18.6C14.2 18.5 15.4 18.1 15.4 18.1M9.4 15C7.9 15.4 10.4 16.3 12.5 16.1C14 16 15 15.7 15 15.7" stroke="#a1a1aa" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M10.5 12.1C11.6 11 13.2 9.9 12.1 7.9C11.3 6.3 12.7 5.1 13.5 4.3M12.3 12.3C13.9 10.9 15.5 9.6 14.3 7.6" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M7.3 19.5C10.5 20.5 15.4 20.2 17.5 18.9" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span class="tile-code">JV</span>
+              </div>
+              <span class="tile-name">Java</span>
+            </button>
+
+            <button type="button" class="interactive-el stack-tile" data-desc="Binary / CLI — Bitwise logic, hex encoding &amp; terminal utilities.">
+              <div class="tile-top">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" stroke="#ffffff" stroke-width="1.6"/>
+                  <text x="12" y="15.5" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">01</text>
+                </svg>
+                <span class="tile-code">CLI</span>
+              </div>
+              <span class="tile-name">Binary / CLI</span>
+            </button>
+          </div>
+
+          <div id="stack-readout" class="stack-readout">
+            TypeScript — Typed interfaces, async runtimes &amp; clean web tools.
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 4: BINARY LAB -->
+      <section class="bento-card spot-card span-2">
+        <div class="card-glow"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-label">Binary Lab</span>
+            <span class="card-index">03</span>
+          </div>
+
+          <div class="lab-toolbar">
+            <div class="lab-group">
+              <button id="bin-mode-btn" type="button" class="interactive-el btn-mono chip-btn">Text → Binary</button>
+              <button id="bin-swap-btn" type="button" class="interactive-el btn-mono chip-btn">⇄ Swap</button>
+            </div>
+            <div class="lab-group">
+              <button id="bin-clear-btn" type="button" class="interactive-el btn-mono chip-btn">Clear</button>
+              <button id="bin-copy-btn" type="button" class="interactive-el btn-mono chip-btn">Copy Output</button>
+            </div>
+          </div>
+
+          <textarea
+            id="bin-input"
+            rows="2"
+            spellcheck="false"
+            placeholder="Type words or 8-bit binary..."
+            class="allow-copy mono-box"
+          >v1perk1ng._.</textarea>
+
+          <div id="bin-output" class="allow-copy mono-box binary-output"></div>
+
+          <div class="lab-footer">
+            <div class="chip-row">
+              <button type="button" class="interactive-el btn-mono chip-btn preset-chip" data-val="7 </>">7 &lt;/&gt;</button>
+              <button type="button" class="interactive-el btn-mono chip-btn preset-chip" data-val="v1perk1ng._.">v1perk1ng._.</button>
+              <button type="button" class="interactive-el btn-mono chip-btn preset-chip" data-val="hello">hello</button>
+              <button type="button" class="interactive-el btn-mono chip-btn preset-chip" data-val="01">01</button>
+            </div>
+
+            <div class="meta-bar">
+              <span id="bin-bytes">12 B</span>
+              <span>•</span>
+              <span id="bin-hex" class="hex-preview">HEX: —</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 5: MINI SHELL -->
+      <section class="bento-card spot-card span-2">
+        <div class="card-glow"></div>
+        <div class="card-body">
+          <div class="shell-header">
+            <span class="shell-prompt-label">v1perk1ng._.@dev:~$</span>
+            <div class="chip-row">
+              <button type="button" class="interactive-el btn-mono chip-btn shell-chip" data-cmd="whoami">whoami</button>
+              <button type="button" class="interactive-el btn-mono chip-btn shell-chip" data-cmd="stack">stack</button>
+              <button type="button" class="interactive-el btn-mono chip-btn shell-chip" data-cmd="status">status</button>
+              <button type="button" class="interactive-el btn-mono chip-btn shell-chip" data-cmd="binary 7">binary 7</button>
+              <button type="button" class="interactive-el btn-mono chip-btn shell-chip" data-cmd="clear">clear</button>
+            </div>
+          </div>
+
+          <div id="shell-log" class="mono-box shell-log">
+            <div class="shell-muted"># type a command (help, whoami, stack, status, binary &lt;text&gt;, clear)</div>
+            <div><span>v1perk1ng._.@dev:~$</span> <span class="shell-muted">whoami</span></div>
+            <div class="shell-out">7 &lt;/&gt; (@v1perk1ng._.) — TypeScript • Python • Java • Binary / CLI</div>
+          </div>
+
+          <form id="shell-form" class="shell-form">
+            <div class="shell-input-wrap">
+              <span class="shell-muted" style="font-family:var(--font-mono);font-size:12px;">$</span>
+              <input
+                id="shell-input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Enter command..."
+                class="allow-copy shell-input"
+              />
+            </div>
+            <button type="submit" class="interactive-el btn-mono" style="padding:9px 15px;">Run</button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DISCORD_ID = "1455535572708753458";
+      const DISCORD_HANDLE = "@v1perk1ng._.";
+      let currentStatusText = "Online • Minimalist systems & bots";
+      let programmaticCopy = false;
+
+      /* ======================================================================
+         1. SAFE CLIPBOARD HELPER (IFRAME & ANDROID WEBVIEW SAFE)
+         ====================================================================== */
+      function copyText(text) {
+        try {
+          programmaticCopy = true;
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch (err) {
+          // Silent fallback
+        } finally {
+          programmaticCopy = false;
+        }
+      }
+
+      /* ======================================================================
+         2. SELECTIVE COPY PROTECTION
+         ====================================================================== */
+      function isCopyAllowed(target) {
+        if (!target || target.nodeType !== 1) return false;
+        if (target.classList && target.classList.contains("allow-copy")) return true;
+        return Boolean(target.closest && target.closest(".allow-copy"));
+      }
+
+      document.addEventListener("contextmenu", function (e) {
+        if (!isCopyAllowed(e.target)) e.preventDefault();
+      });
+
+      document.addEventListener("dragstart", function (e) {
+        if (!isCopyAllowed(e.target)) e.preventDefault();
+      });
+
+      document.addEventListener("copy", function (e) {
+        if (programmaticCopy) return;
+        const sel = window.getSelection ? window.getSelection() : null;
+        const node = sel && sel.anchorNode ? (sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode) : null;
+        if (!isCopyAllowed(e.target) && !isCopyAllowed(node)) {
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && (e.key === "c" || e.key === "C")) {
+          if (!isCopyAllowed(document.activeElement) && !isCopyAllowed(e.target)) {
+            const sel = window.getSelection ? window.getSelection() : null;
+            const node = sel && sel.anchorNode ? (sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode) : null;
+            if (!isCopyAllowed(node)) {
+              e.preventDefault();
+            }
+          }
+        }
+      });
+
+      /* ======================================================================
+         3. LIVE HH:MM LOCAL CLOCK
+         ====================================================================== */
+      function updateClock() {
+        try {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          const el = document.getElementById("live-clock");
+          if (el) el.textContent = hh + ":" + mm;
+        } catch (err) {}
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      /* ======================================================================
+         4. TACTILE GROW-BIG PHYSICS + MOBILE FINGER-GLIDE HOVER
+         ====================================================================== */
+      const interactiveEls = Array.prototype.slice.call(document.querySelectorAll(".interactive-el"));
+      let hoveredEl = null;
+
+      function setHoveredEl(nextEl) {
+        if (hoveredEl === nextEl) return;
+        if (hoveredEl) hoveredEl.classList.remove("is-hovered");
+        hoveredEl = nextEl;
+        if (hoveredEl) hoveredEl.classList.add("is-hovered");
+      }
+
+      interactiveEls.forEach(function (el) {
+        let pressTimer = null;
+        let pressStart = 0;
+
+        function startPress() {
+          clearTimeout(pressTimer);
+          pressStart = Date.now();
+          el.classList.add("is-pressed");
+        }
+
+        function endPress() {
+          const elapsed = Date.now() - pressStart;
+          const remaining = Math.max(0, 75 - elapsed);
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(function () {
+            el.classList.remove("is-pressed");
+          }, remaining);
+        }
+
+        el.addEventListener("pointerenter", function (e) {
+          if (e.pointerType !== "touch") setHoveredEl(el);
+        });
+
+        el.addEventListener("pointerleave", function (e) {
+          if (e.pointerType !== "touch" && hoveredEl === el) setHoveredEl(null);
+          endPress();
+        });
+
+        el.addEventListener("pointerdown", startPress, { passive: true });
+        el.addEventListener("touchstart", startPress, { passive: true });
+        el.addEventListener("pointerup", endPress, { passive: true });
+        el.addEventListener("pointercancel", endPress, { passive: true });
+        el.addEventListener("touchend", endPress, { passive: true });
+        el.addEventListener("touchcancel", endPress, { passive: true });
+      });
+
+      function updateFingerHover(clientX, clientY) {
+        try {
+          const target = document.elementFromPoint(clientX, clientY);
+          const match = target && target.closest ? target.closest(".interactive-el") : null;
+          setHoveredEl(match);
+        } catch (err) {}
+      }
+
+      /* ======================================================================
+         5. CONTINUOUS TOUCH & POINTER-FOLLOWING SPOTLIGHT (60FPS)
+         ====================================================================== */
+      const spotCards = Array.prototype.slice.call(document.querySelectorAll(".spot-card"));
+      let px = -9999, py = -9999, spotActive = false, spotRaf = null;
+
+      function paintSpots() {
+        spotRaf = null;
+        for (let i = 0; i < spotCards.length; i++) {
+          const card = spotCards[i];
+          if (!spotActive) {
+            card.style.setProperty("--spot-opacity", "0");
+            card.classList.remove("is-lit");
+            continue;
+          }
+          const r = card.getBoundingClientRect();
+          const rx = px - r.left;
+          const ry = py - r.top;
+          const dx = Math.max(r.left - px, 0, px - r.right);
+          const dy = Math.max(r.top - py, 0, py - r.bottom);
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const op = dist === 0 ? 1 : Math.max(0, 1 - dist / 240);
+          card.style.setProperty("--mx", rx.toFixed(1) + "px");
+          card.style.setProperty("--my", ry.toFixed(1) + "px");
+          card.style.setProperty("--spot-opacity", op.toFixed(3));
+          if (dist < 24) card.classList.add("is-lit");
+          else card.classList.remove("is-lit");
+        }
+      }
+
+      function queueSpot(x, y, isOn) {
+        px = x;
+        py = y;
+        spotActive = isOn;
+        if (!spotRaf) spotRaf = requestAnimationFrame(paintSpots);
+      }
+
+      window.addEventListener("pointermove", function (e) {
+        queueSpot(e.clientX, e.clientY, true);
+        if (e.pointerType === "touch") {
+          updateFingerHover(e.clientX, e.clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener("mousemove", function (e) {
+        queueSpot(e.clientX, e.clientY, true);
+      }, { passive: true });
+
+      window.addEventListener("touchstart", function (e) {
+        if (e.touches && e.touches[0]) {
+          queueSpot(e.touches[0].clientX, e.touches[0].clientY, true);
+          updateFingerHover(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchmove", function (e) {
+        if (e.touches && e.touches[0]) {
+          queueSpot(e.touches[0].clientX, e.touches[0].clientY, true);
+          updateFingerHover(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchend", function () {
+        queueSpot(-9999, -9999, false);
+        setHoveredEl(null);
+      }, { passive: true });
+
+      window.addEventListener("touchcancel", function () {
+        queueSpot(-9999, -9999, false);
+        setHoveredEl(null);
+      }, { passive: true });
+
+      document.addEventListener("pointerleave", function () {
+        queueSpot(-9999, -9999, false);
+        setHoveredEl(null);
+      });
+
+      /* ======================================================================
+         6. USERNAME COPY, FOCUS PILLS & STACK TILES
+         ====================================================================== */
+      const copyUserBtn = document.getElementById("copy-username-btn");
+      const copyUserLabel = document.getElementById("copy-user-label");
+      let copyUserTimer = null;
+      if (copyUserBtn) {
+        copyUserBtn.addEventListener("click", function () {
+          copyText(DISCORD_HANDLE);
+          copyUserLabel.textContent = "Copied ✓";
+          clearTimeout(copyUserTimer);
+          copyUserTimer = setTimeout(function () {
+            copyUserLabel.textContent = "Copy";
+          }, 1400);
+        });
+      }
+
+      const focusPills = Array.prototype.slice.call(document.querySelectorAll(".focus-pill"));
+      const focusNote = document.getElementById("focus-note");
+      function activateFocus(pill) {
+        focusPills.forEach(function (p) { p.classList.remove("is-active"); });
+        pill.classList.add("is-active");
+        if (focusNote) focusNote.textContent = pill.getAttribute("data-note") || "";
+      }
+      focusPills.forEach(function (pill) {
+        pill.addEventListener("click", function () { activateFocus(pill); });
+        pill.addEventListener("pointerenter", function (e) {
+          if (e.pointerType !== "touch") activateFocus(pill);
+        });
+      });
+
+      const stackTiles = Array.prototype.slice.call(document.querySelectorAll(".stack-tile"));
+      const stackReadout = document.getElementById("stack-readout");
+      function activateStack(tile) {
+        stackTiles.forEach(function (t) { t.classList.remove("active-tile"); });
+        tile.classList.add("active-tile");
+        if (stackReadout) stackReadout.textContent = tile.getAttribute("data-desc") || "";
+      }
+      stackTiles.forEach(function (tile) {
+        tile.addEventListener("click", function () { activateStack(tile); });
+        tile.addEventListener("pointerenter", function (e) {
+          if (e.pointerType !== "touch") activateStack(tile);
+        });
+      });
+
+      /* ======================================================================
+         7. BINARY LAB (WORDS <-> BINARY + HEX/BYTE READOUT)
+         ====================================================================== */
+      let textToBin = true;
+      const binInput = document.getElementById("bin-input");
+      const binOutput = document.getElementById("bin-output");
+      const binBytes = document.getElementById("bin-bytes");
+      const binHex = document.getElementById("bin-hex");
+      const binModeBtn = document.getElementById("bin-mode-btn");
+      const binSwapBtn = document.getElementById("bin-swap-btn");
+      const binClearBtn = document.getElementById("bin-clear-btn");
+      const binCopyBtn = document.getElementById("bin-copy-btn");
+
+      function updateBinary() {
+        try {
+          const val = binInput.value;
+          if (textToBin) {
+            const chars = Array.from(val);
+            if (!chars.length) {
+              binOutput.textContent = "—";
+              binBytes.textContent = "0 B";
+              binHex.textContent = "HEX: —";
+              return;
+            }
+            binOutput.textContent = chars.map(function (c) {
+              return c.charCodeAt(0).toString(2).padStart(8, "0");
+            }).join(" ");
+            binBytes.textContent = chars.length + " B";
+            binHex.textContent = "HEX: " + chars.map(function (c) {
+              return c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0");
+            }).join(" ");
+          } else {
+            const parts = val.trim().split(/\s+/).filter(Boolean);
+            if (!parts.length) {
+              binOutput.textContent = "—";
+              binBytes.textContent = "0 B";
+              binHex.textContent = "HEX: —";
+              return;
+            }
+            const codes = parts.map(function (b) {
+              return /^[01]+$/.test(b) ? parseInt(b, 2) : null;
+            });
+            binOutput.textContent = codes.map(function (n) {
+              return n !== null ? String.fromCharCode(n) : "?";
+            }).join("");
+            binBytes.textContent = parts.length + " B";
+            binHex.textContent = "HEX: " + codes.map(function (n) {
+              return n !== null ? n.toString(16).toUpperCase().padStart(2, "0") : "??";
+            }).join(" ");
+          }
+        } catch (err) {}
+      }
+
+      function syncModeLabel() {
+        if (binModeBtn) binModeBtn.textContent = textToBin ? "Text → Binary" : "Binary → Text";
+      }
+
+      if (binInput) binInput.addEventListener("input", updateBinary);
+
+      if (binModeBtn) {
+        binModeBtn.addEventListener("click", function () {
+          textToBin = !textToBin;
+          syncModeLabel();
+          updateBinary();
+        });
+      }
+
+      if (binSwapBtn) {
+        binSwapBtn.addEventListener("click", function () {
+          const out = binOutput.textContent;
+          textToBin = !textToBin;
+          syncModeLabel();
+          if (out && out !== "—") binInput.value = out;
+          updateBinary();
+        });
+      }
+
+      if (binClearBtn) {
+        binClearBtn.addEventListener("click", function () {
+          binInput.value = "";
+          updateBinary();
+          binInput.focus();
+        });
+      }
+
+      let binCopyTimer = null;
+      if (binCopyBtn) {
+        binCopyBtn.addEventListener("click", function () {
+          if (!binOutput.textContent || binOutput.textContent === "—") return;
+          copyText(binOutput.textContent);
+          binCopyBtn.textContent = "Copied ✓";
+          clearTimeout(binCopyTimer);
+          binCopyTimer = setTimeout(function () {
+            binCopyBtn.textContent = "Copy Output";
+          }, 1400);
+        });
+      }
+
+      Array.prototype.slice.call(document.querySelectorAll(".preset-chip")).forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          textToBin = true;
+          syncModeLabel();
+          binInput.value = chip.getAttribute("data-val") || "";
+          updateBinary();
+        });
+      });
+
+      updateBinary();
+
+      /* ======================================================================
+         8. MONOCHROME 0/1 BINARY RAIN CANVAS (ON BY DEFAULT)
+         ====================================================================== */
+      let fxOn = true;
+      const fxCanvas = document.getElementById("fx-canvas");
+      const fxToggle = document.getElementById("fx-toggle");
+      const fxLabel = document.getElementById("fx-label");
+      const fxDot = document.getElementById("fx-dot");
+      let drops = [];
+      let ctx = null;
+
+      function setFxState(next) {
+        fxOn = Boolean(next);
+        if (fxCanvas) fxCanvas.classList.toggle("fx-off", !fxOn);
+        if (fxLabel) fxLabel.textContent = fxOn ? "FX: ON" : "FX: OFF";
+        if (fxToggle) fxToggle.setAttribute("aria-pressed", String(fxOn));
+        if (fxDot) fxDot.style.opacity = fxOn ? "1" : "0.3";
+      }
+
+      if (fxToggle) {
+        fxToggle.addEventListener("click", function () {
+          setFxState(!fxOn);
+        });
+      }
+
+      function initRain() {
+        try {
+          if (!fxCanvas) return;
+          ctx = fxCanvas.getContext("2d");
+          if (!ctx) return;
+
+          function resize() {
+            fxCanvas.width = window.innerWidth;
+            fxCanvas.height = window.innerHeight;
+            const cols = Math.max(1, Math.floor(fxCanvas.width / 22));
+            drops = [];
+            for (let c = 0; c < cols; c++) drops.push(Math.random() * -30);
+          }
+
+          resize();
+          window.addEventListener("resize", resize);
+
+          function tick() {
+            try {
+              if (fxOn && ctx) {
+                ctx.fillStyle = "rgba(5, 5, 5, 0.24)";
+                ctx.fillRect(0, 0, fxCanvas.width, fxCanvas.height);
+                ctx.fillStyle = "rgba(255, 255, 255, 0.13)";
+                ctx.font = "12px monospace";
+                for (let i = 0; i < drops.length; i++) {
+                  ctx.fillText(Math.random() > 0.5 ? "1" : "0", i * 22, drops[i] * 22);
+                  if (drops[i] * 22 > fxCanvas.height && Math.random() > 0.985) drops[i] = 0;
+                  drops[i] += 0.22;
+                }
+              }
+            } catch (e) {}
+            requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        } catch (err) {}
+      }
+
+      /* ======================================================================
+         9. MINI SHELL
+         ====================================================================== */
+      const shellLog = document.getElementById("shell-log");
+      const shellForm = document.getElementById("shell-form");
+      const shellInput = document.getElementById("shell-input");
+
+      function esc(str) {
+        return String(str).replace(/[&<>"']/g, function (m) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+        });
+      }
+
+      function pushShell(html) {
+        const d = document.createElement("div");
+        d.innerHTML = html;
+        shellLog.appendChild(d);
+        shellLog.scrollTop = shellLog.scrollHeight;
+      }
+
+      function runCmd(raw) {
+        const cmd = (raw || "").trim();
+        if (!cmd) return;
+        const low = cmd.toLowerCase();
+        if (low === "clear") {
+          shellLog.innerHTML = '<div class="shell-muted"># terminal cleared</div>';
+          return;
+        }
+        pushShell('<div><span>v1perk1ng._.@dev:~$</span> <span class="shell-muted">' + esc(cmd) + '</span></div>');
+        if (low === "help") {
+          pushShell('<div class="shell-out">Commands: help, whoami, stack, status, binary &lt;text&gt;, clear</div>');
+        } else if (low === "whoami") {
+          pushShell('<div class="shell-out">7 &lt;/&gt; (@v1perk1ng._.) — Minimalist systems, bots, automation &amp; UI experiments.</div>');
+        } else if (low === "stack") {
+          pushShell('<div class="shell-out">TypeScript (TS) • Python (PY) • Java (JV) • Binary / CLI</div>');
+        } else if (low === "status") {
+          pushShell('<div class="shell-out">' + esc(currentStatusText) + '</div>');
+        } else if (low.indexOf("binary") === 0) {
+          const arg = cmd.slice(6).trim() || "7";
+          const bin = Array.from(arg).map(function (c) {
+            return c.charCodeAt(0).toString(2).padStart(8, "0");
+          }).join(" ");
+          pushShell('<div class="shell-out">' + bin + '</div>');
+        } else {
+          pushShell('<div class="shell-muted" style="padding-left:8px;">command not found: ' + esc(cmd) + '</div>');
+        }
+      }
+
+      if (shellForm) {
+        shellForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          runCmd(shellInput.value);
+          shellInput.value = "";
+        });
+      }
+
+      Array.prototype.slice.call(document.querySelectorAll(".shell-chip")).forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          runCmd(chip.getAttribute("data-cmd"));
+        });
+      });
+
+      /* ======================================================================
+         10. SILENT LANYARD PRESENCE SYNC (STATUS/ACTIVITY ONLY — NEVER AVATAR)
+         ====================================================================== */
+      function syncLanyard() {
+        try {
+          if (typeof fetch !== "function") return;
+          fetch("https://api.lanyard.rest/v1/users/" + DISCORD_ID, { cache: "no-store" })
+            .then(function (r) { return r.json(); })
+            .then(function (json) {
+              if (!json || !json.success || !json.data) return;
+              const d = json.data;
+              const st = d.discord_status || "online";
+              const dot = document.getElementById("status-dot");
+              const stText = document.getElementById("status-text");
+
+              if (dot) {
+                const shades = { online: "#ffffff", idle: "#a1a1aa", dnd: "#d4d4d8", offline: "#3f3f46" };
+                dot.style.background = shades[st] || "#ffffff";
+                dot.title = st.toUpperCase();
+              }
+
+              if (stText) {
+                const acts = d.activities || [];
+                const custom = acts.find(function (a) { return a.type === 4 && a.state; });
+                const app = acts.find(function (a) { return a.type !== 4 && a.name; });
+                if (d.listening_to_spotify && d.spotify) {
+                  currentStatusText = "Listening • " + d.spotify.song + " — " + d.spotify.artist;
+                } else if (app) {
+                  currentStatusText = app.name + (app.details ? " • " + app.details : "");
+                } else if (custom) {
+                  currentStatusText = custom.state;
+                } else {
+                  currentStatusText = st.charAt(0).toUpperCase() + st.slice(1) + " • Minimalist systems & bots";
+                }
+                stText.textContent = currentStatusText;
+              }
+            })
+            .catch(function () {});
+        } catch (err) {}
+      }
+
+      window.onload = function () {
+        initRain();
+        syncLanyard();
+      };
+    })();
+  </script>
+</body>
+</html>
